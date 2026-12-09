@@ -75,7 +75,29 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         block: _block, mask: true, use: canBeBlocked, child: child);
   }
 
+  // NovatiDesk: the left pane sits on the dark brand gradient, so everything
+  // inside it is built under a theme with light text and icons.
   Widget buildLeftPane(BuildContext context) {
+    final base = Theme.of(context);
+    final paneTheme = base.copyWith(
+      textTheme: base.textTheme.apply(
+        bodyColor: Colors.white,
+        displayColor: MyTheme.leftPaneSubText,
+      ),
+      iconTheme: base.iconTheme.copyWith(color: Colors.white),
+      dividerColor: Colors.white24,
+      scaffoldBackgroundColor: Colors.white24,
+      colorScheme: base.colorScheme.copyWith(background: Colors.transparent),
+      inputDecorationTheme:
+          base.inputDecorationTheme.copyWith(filled: false),
+    );
+    return Theme(
+      data: paneTheme,
+      child: Builder(builder: (context) => _buildLeftPaneContent(context)),
+    );
+  }
+
+  Widget _buildLeftPaneContent(BuildContext context) {
     final isIncomingOnly = bind.isIncomingOnly();
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
@@ -87,7 +109,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
       Align(
         alignment: Alignment.center,
-        child: loadLogo(),
+        child: Image.asset(
+          'assets/logo_pane.png',
+          height: 40,
+          fit: BoxFit.contain,
+          errorBuilder: (ctx, error, stackTrace) => loadLogo(),
+        ).marginOnly(left: 12, right: 12, top: 16),
       ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
@@ -130,7 +157,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       value: gFFI.serverModel,
       child: Container(
         width: isIncomingOnly ? 280.0 : 200.0,
-        color: Theme.of(context).colorScheme.background,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [MyTheme.leftPaneStart, MyTheme.leftPaneEnd],
+          ),
+        ),
         child: Stack(
           children: [
             Column(
@@ -196,7 +229,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         children: [
           Container(
             width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
+            decoration: const BoxDecoration(color: MyTheme.leftPaneAccent),
           ).marginOnly(top: 5),
           Expanded(
             child: Padding(
@@ -218,7 +251,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   .textTheme
                                   .titleLarge
                                   ?.color
-                                  ?.withOpacity(0.5)),
+                                  ?.withOpacity(0.75)),
                         ).marginOnly(top: 5),
                         buildPopupMenu(context)
                       ],
@@ -303,7 +336,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           Container(
             width: 2,
             height: 52,
-            decoration: BoxDecoration(color: MyTheme.accent),
+            decoration: BoxDecoration(color: MyTheme.leftPaneAccent),
           ),
           Expanded(
             child: Padding(
@@ -314,7 +347,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   AutoSizeText(
                     translate("One-time Password"),
                     style: TextStyle(
-                        fontSize: 14, color: textColor?.withOpacity(0.5)),
+                        fontSize: 14, color: textColor?.withOpacity(0.75)),
                     maxLines: 1,
                   ),
                   Row(
@@ -629,8 +662,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
+                  Color(0x33FFFFFF),
+                  Color(0x1AFFFFFF),
                 ],
               )),
               padding: EdgeInsets.all(20),
