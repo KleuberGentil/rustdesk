@@ -2516,6 +2516,10 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // NovatiDesk: brand name. Set here because this runs at startup of every
+    // process, before the config is read, the same way official custom clients
+    // get their name.
+    *config::APP_NAME.write().unwrap() = "NovatiDesk".to_owned();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
