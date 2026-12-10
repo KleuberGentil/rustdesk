@@ -2520,6 +2520,27 @@ pub fn load_custom_client() {
     // process, before the config is read, the same way official custom clients
     // get their name.
     *config::APP_NAME.write().unwrap() = "NovatiDesk".to_owned();
+    // NovatiDesk: built-in server. The values are baked in at build time from
+    // the RENDEZVOUS_SERVER / RS_PUB_KEY / API_SERVER repository secrets, which
+    // flutter-build.yml exposes as environment variables. They are registered
+    // as default settings, so they also show up in Settings > Network and the
+    // user can still override them there.
+    {
+        let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+        let built_in = [
+            ("custom-rendezvous-server", option_env!("RENDEZVOUS_SERVER")),
+            ("key", option_env!("RS_PUB_KEY")),
+            ("api-server", option_env!("API_SERVER")),
+        ];
+        for (name, value) in built_in {
+            if let Some(value) = value {
+                let value = value.trim();
+                if !value.is_empty() {
+                    defaults.insert(name.to_owned(), value.to_owned());
+                }
+            }
+        }
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
