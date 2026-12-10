@@ -1,0 +1,47 @@
+diff --git a/.github/workflows/flutter-build.yml b/.github/workflows/flutter-build.yml
+index 4fbe6b8..c42f6a8 100644
+--- a/.github/workflows/flutter-build.yml
++++ b/.github/workflows/flutter-build.yml
+@@ -21,6 +21,10 @@ on:
+ # in this file!
+ 
+ env:
++  # NovatiDesk: built-in server, read at compile time by src/common.rs
++  RENDEZVOUS_SERVER: "${{ secrets.RENDEZVOUS_SERVER }}"
++  RS_PUB_KEY: "${{ secrets.RS_PUB_KEY }}"
++  API_SERVER: "${{ secrets.API_SERVER }}"
+   SCITER_RUST_VERSION: "1.75" # https://github.com/rustdesk/rustdesk/discussions/7503, also 1.78 has ABI change which causes our sciter version not working, https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
+   RUST_VERSION: "1.75" # sciter failed on m1 with 1.78 because of https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
+   MAC_RUST_VERSION: "1.81" # 1.81 is requred for macos, because of https://github.com/yury/cidre requires 1.81
+diff --git a/src/common.rs b/src/common.rs
+index 94dc4f2..11365fd 100644
+--- a/src/common.rs
++++ b/src/common.rs
+@@ -2520,6 +2520,27 @@ pub fn load_custom_client() {
+     // process, before the config is read, the same way official custom clients
+     // get their name.
+     *config::APP_NAME.write().unwrap() = "NovatiDesk".to_owned();
++    // NovatiDesk: built-in server. The values are baked in at build time from
++    // the RENDEZVOUS_SERVER / RS_PUB_KEY / API_SERVER repository secrets, which
++    // flutter-build.yml exposes as environment variables. They are registered
++    // as default settings, so they also show up in Settings > Network and the
++    // user can still override them there.
++    {
++        let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
++        let built_in = [
++            ("custom-rendezvous-server", option_env!("RENDEZVOUS_SERVER")),
++            ("key", option_env!("RS_PUB_KEY")),
++            ("api-server", option_env!("API_SERVER")),
++        ];
++        for (name, value) in built_in {
++            if let Some(value) = value {
++                let value = value.trim();
++                if !value.is_empty() {
++                    defaults.insert(name.to_owned(), value.to_owned());
++                }
++            }
++        }
++    }
+     #[cfg(debug_assertions)]
+     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
+         read_custom_client(data.trim());
